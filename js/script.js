@@ -1,6 +1,7 @@
 // Contato: preencha com seu número no formato internacional, sem + ou espaços.
 // Exemplo: 5571999999999. O formulário não simula recebimento por servidor.
-const WHATSAPP_NUMBER = '';
+const WHATSAPP_NUMBER = '557193411990';
+const WHATSAPP_WELCOME_MESSAGE = 'Olá, Paulo! Conheci seu trabalho pelo site e gostaria de conversar sobre um projeto. Poderia me passar mais informações sobre seus serviços e valores?';
 
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.primary-nav');
@@ -81,17 +82,22 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const whatsappLink = document.querySelector('#whatsapp-link');
-if (whatsappLink && WHATSAPP_NUMBER) {
-  whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}`;
-  whatsappLink.target = '_blank';
-  whatsappLink.rel = 'noreferrer';
-} else if (whatsappLink) {
-  whatsappLink.addEventListener('click', event => {
-    event.preventDefault();
-    document.querySelector('#form-feedback').textContent = 'Configure seu número de WhatsApp em js/script.js para ativar este atalho.';
-    document.querySelector('#form-feedback').classList.add('error');
+const whatsappLinks = document.querySelectorAll('[data-whatsapp-link]');
+if (WHATSAPP_NUMBER) {
+  whatsappLinks.forEach(link => {
+    link.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_WELCOME_MESSAGE)}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
   });
+} else {
+  whatsappLinks.forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const feedback = document.querySelector('#form-feedback, #whatsapp-feedback');
+    if (feedback) {
+      feedback.textContent = 'Configure seu número de WhatsApp em js/script.js para ativar este atalho.';
+      feedback.classList.add('error');
+    }
+  }));
 }
 
 const form = document.querySelector('#contact-form');
@@ -147,8 +153,29 @@ if (!hasCookieNotice) {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
     document.cookie = `${cookieNoticeName}=essential; Max-Age=31536000; Path=/; SameSite=Lax${secure}`;
     notice.remove();
+    updateFloatingWhatsappPosition();
   });
 
   notice.append(message, acceptButton);
   document.body.append(notice);
+}
+
+function updateFloatingWhatsappPosition() {
+  const floatingWhatsapp = document.querySelector('.floating-whatsapp');
+  if (!floatingWhatsapp) return;
+  const cookieNotice = document.querySelector('.cookie-consent');
+  floatingWhatsapp.style.bottom = `${cookieNotice ? cookieNotice.offsetHeight + 18 : 22}px`;
+}
+
+if (WHATSAPP_NUMBER) {
+  const floatingWhatsapp = document.createElement('a');
+  floatingWhatsapp.className = 'floating-whatsapp';
+  floatingWhatsapp.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_WELCOME_MESSAGE)}`;
+  floatingWhatsapp.target = '_blank';
+  floatingWhatsapp.rel = 'noopener noreferrer';
+  floatingWhatsapp.setAttribute('aria-label', 'Conversar pelo WhatsApp');
+  floatingWhatsapp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.5A12 12 0 0 0 5.7 21.6L4.2 28l6.5-1.7A12 12 0 1 0 16 3.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11.2 9.8c-.3-.4-.6-.4-.8-.4h-.7c-.2 0-.6.1-.9.5-.3.3-1.2 1.2-1.2 2.9s1.2 3.5 1.4 3.7c.2.2 2.4 3.9 5.9 5.5 2.9 1.2 3.5 1 4.1.8.6-.2 2.3-.9 2.6-1.8.3-.9.3-1.7.2-1.9-.1-.2-.3-.2-.7-.4-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.5-.6-2.8-1.7-1-.9-1.7-2.1-1.9-2.4-.2-.3 0-.5.2-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.8-1.9-1.1-2.5Z" fill="currentColor"/></svg>';
+  document.body.append(floatingWhatsapp);
+  updateFloatingWhatsappPosition();
+  window.addEventListener('resize', updateFloatingWhatsappPosition);
 }

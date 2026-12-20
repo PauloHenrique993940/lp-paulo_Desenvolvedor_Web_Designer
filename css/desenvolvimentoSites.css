@@ -116,6 +116,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 
 @media(max-width:760px){.menu-toggle{gap:5px}.menu-toggle[aria-expanded=true] span:first-child{transform:translateY(7px) rotate(45deg)}.menu-toggle[aria-expanded=true] span:nth-child(2){opacity:0}.menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-7px) rotate(-45deg)}}
 
+.ref-hero-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;margin-top:34px}
+.ref-hero-actions .ref-hero-button{margin-top:0}
+.ref-whatsapp-button{min-width:330px;background:#25d366;color:#082511}
+.ref-whatsapp-button:hover{background:#20bd5a}
+.whatsapp-feedback:empty{display:none}
+.whatsapp-feedback{margin:8px 0 0;color:#9e2f20;font-size:15px}
+@media(max-width:760px){.ref-hero-actions{gap:10px;margin-top:26px}.ref-hero-actions .button{width:min(100% - 36px,350px);min-width:0}.whatsapp-feedback{padding-inline:18px}}
+
+.floating-whatsapp{position:fixed;z-index:90;right:22px;bottom:22px;display:grid;width:62px;height:62px;place-items:center;border:2px solid #fff;border-radius:50%;background:#25d366;color:#fff;box-shadow:0 6px 20px #0005;animation:whatsapp-float 3s ease-in-out infinite;transition:transform .2s,box-shadow .2s}
+.floating-whatsapp svg{display:block;width:34px;height:34px}
+.floating-whatsapp:hover{transform:scale(1.08);box-shadow:0 9px 24px #0006}
+@keyframes whatsapp-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(max-width:600px){.floating-whatsapp{right:14px;width:58px;height:58px}}
+@media(prefers-reduced-motion:reduce){.floating-whatsapp{animation:none;transition:none}}
+
 body[data-service="ui-ux-prototipacao"]{--service-accent:#b8461a;--service-bg:#1b242c;--service-surface:#f4f5f6}
 body[data-service="identidade-visual"]{--service-accent:#b8461a;--service-bg:#1b242c;--service-surface:#f4f5f6}
 body[data-service="design-grafico"]{--service-accent:#b8461a;--service-bg:#1b242c;--service-surface:#f4f5f6}
