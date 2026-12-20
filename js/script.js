@@ -102,32 +102,51 @@ if (WHATSAPP_NUMBER) {
 
 const form = document.querySelector('#contact-form');
 const feedback = document.querySelector('#form-feedback');
+const requestedService = new URLSearchParams(window.location.search).get('servico');
+const requestedAudience = new URLSearchParams(window.location.search).get('publico');
+const serviceSelect = form?.elements.namedItem('service');
+const audienceInput = form?.elements.namedItem('audience');
+if (requestedService && serviceSelect) {
+  const matchingOption = [...serviceSelect.options].find(option => option.text.trim().toLowerCase() === requestedService.trim().toLowerCase());
+  if (matchingOption) serviceSelect.value = matchingOption.value;
+}
+if (requestedAudience && audienceInput) audienceInput.value = requestedAudience;
 form?.addEventListener('submit', event => {
   event.preventDefault();
   feedback.classList.remove('error');
+  feedback.replaceChildren();
   if (!form.reportValidity()) {
     feedback.textContent = 'Confira os campos obrigatórios e informe um e-mail válido.';
     feedback.classList.add('error');
     return;
   }
-  if (!WHATSAPP_NUMBER) {
-    feedback.textContent = 'O formulário ainda não está conectado a um serviço de recebimento. Configure o WhatsApp em js/script.js ou conecte um backend para receber solicitações.';
+  const submitButton = form.querySelector('[type="submit"]');
+  const formData = Object.fromEntries(new FormData(form));
+  formData.consent = form.elements.namedItem('consent').checked;
+  submitButton.disabled = true;
+  feedback.textContent = 'Enviando sua solicitação…';
+
+  fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(formData),
+  }).then(async response => {
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.message || 'Não foi possível enviar sua solicitação.');
+    if (result.channels?.email === 'sent') {
+      feedback.textContent = 'Pedido recebido. A solicitação foi encaminhada ao atendimento e enviada por e-mail.';
+    } else if (result.channels?.chatwoot === 'sent') {
+      feedback.textContent = 'Pedido recebido no atendimento. A notificação por e-mail ainda precisa ser configurada.';
+    } else {
+      feedback.textContent = 'Pedido recebido por e-mail. O atendimento centralizado ainda precisa ser configurado.';
+    }
+    form.reset();
+  }).catch(error => {
+    feedback.textContent = error.message || 'Não foi possível enviar agora. Tente novamente ou fale pelo WhatsApp.';
     feedback.classList.add('error');
-    return;
-  }
-  const data = new FormData(form);
-  const message = [
-    'Olá! Gostaria de solicitar um orçamento.',
-    `Nome: ${data.get('name')}`,
-    `E-mail: ${data.get('email')}`,
-    `WhatsApp: ${data.get('phone') || 'Não informado'}`,
-    `Empresa: ${data.get('company') || 'Não informada'}`,
-    `Serviço: ${data.get('service')}`,
-    `Projeto: ${data.get('message')}`
-  ].join('\n');
-  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
-  feedback.textContent = 'A mensagem foi preparada no WhatsApp. Conclua o envio na conversa aberta.';
-  form.reset();
+  }).finally(() => {
+    submitButton.disabled = false;
+  });
 });
 
 const cookieNoticeName = 'ph_cookie_notice';
